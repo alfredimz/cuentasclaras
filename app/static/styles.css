@@ -1,0 +1,901 @@
+/*
+ * CuentasClaras: hoja de estilos.
+ * Paleta «Tinta y verde azulado», solo tema claro. Tipografías del sistema.
+ * Sin frameworks, preprocesadores ni recursos externos.
+ */
+
+:root {
+  /* Fondos */
+  --color-page: #f2f4f6;
+  --color-surface: #ffffff;
+  --color-panel: #f6f8f9;
+
+  /* Texto */
+  --color-ink: #16202a;
+  --color-muted: #4a5865;
+
+  /* Líneas: la fuerte delimita los controles y cumple 3 a 1 sobre blanco */
+  --color-line: #d3dae0;
+  --color-line-strong: #73808c;
+
+  /* Acción: verde azulado */
+  --color-accent: #0b6b6b;
+  --color-accent-strong: #074f4f;
+  --color-accent-tint: #e1f0ef;
+  --color-on-accent: #ffffff;
+
+  /* Estados: a favor, en contra, neutro */
+  --color-positive: #17663a;
+  --color-positive-tint: #e3f2e9;
+  --color-negative: #a12d26;
+  --color-negative-strong: #7f201b;
+  --color-negative-tint: #fbe9e7;
+  --color-neutral-tint: #e9edf0;
+
+  /* Nota de datos de ejemplo */
+  --color-note: #fff2cc;
+  --color-note-ink: #523c05;
+  --color-note-line: #8a6a12;
+
+  --radius: 0.5rem;
+  --radius-small: 0.3rem;
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+
+  --font-body: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-numbers: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, "Liberation Mono", monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+}
+
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+fieldset,
+table {
+  margin: 0;
+  padding: 0;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: var(--color-accent);
+}
+
+a:hover {
+  color: var(--color-accent-strong);
+}
+
+/*
+ * Los textos que escribe el usuario (nombres y conceptos) pueden ser una sola
+ * palabra muy larga: se parten para que nunca ensanchen la página.
+ */
+label,
+legend,
+.subsection-title,
+.balance-name,
+.balance-status,
+.suggestion-text,
+.suggestion-who,
+.confirm-text,
+.toast-text,
+.choice span,
+.record-meta,
+.record-shares,
+.record-note,
+.field-error,
+.empty-state {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.record > *,
+.confirm > *,
+.suggestion-row > *,
+.balance-row > *,
+.toast > *,
+.form > *,
+.card > * {
+  min-width: 0;
+}
+
+.choice {
+  max-width: 100%;
+}
+
+/* Un elemento oculto no se muestra aunque su clase defina otra disposición */
+[hidden] {
+  display: none !important;
+}
+
+/* Foco visible en todos los controles: aro oscuro separado del elemento */
+:focus-visible {
+  outline: 3px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--space-3);
+  top: -4rem;
+  z-index: 10;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-ink);
+  color: var(--color-surface);
+  border-radius: var(--radius-small);
+}
+
+.skip-link:focus {
+  top: var(--space-3);
+  color: var(--color-surface);
+}
+
+/* --- Cabecera ----------------------------------------------------------- */
+
+.site-header {
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-line);
+}
+
+.site-header-inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-5);
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.brand-name {
+  font-size: 1.5rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--color-accent);
+}
+
+.brand-tagline {
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.section-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.section-nav a {
+  display: inline-block;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-small);
+  color: var(--color-ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.section-nav a:hover {
+  background: var(--color-accent-tint);
+  color: var(--color-accent-strong);
+}
+
+/* --- Avisos fijos de la página ------------------------------------------ */
+
+/* Nota para quien tiene JavaScript desactivado */
+.demo-note {
+  max-width: 78rem;
+  margin: var(--space-4) auto 0;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-note);
+  color: var(--color-note-ink);
+  border-left: 0.3rem solid var(--color-note-line);
+  border-radius: var(--radius-small);
+}
+
+/* Sin conexión con el servidor: se queda arriba al desplazarse */
+.connection-banner {
+  position: sticky;
+  top: 0;
+  z-index: 15;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-negative-tint);
+  color: var(--color-negative-strong);
+  border-bottom: 0.2rem solid var(--color-negative);
+}
+
+.connection-banner-text {
+  max-width: 60rem;
+}
+
+/* Texto de espera de una sección: cargando o sin conexión */
+.placeholder-state {
+  padding: var(--space-4);
+  background: var(--color-panel);
+  color: var(--color-muted);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+/* Motivo por el que un formulario no se puede enviar todavía */
+.form-requirement {
+  margin-top: var(--space-3);
+  padding-left: var(--space-2);
+  border-left: 0.2rem solid var(--color-note-line);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+/* --- Distribución: dos columnas que se apilan --------------------------- */
+
+.layout {
+  display: grid;
+  grid-template-columns: minmax(18rem, 24rem) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-5);
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+.column {
+  display: grid;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+.card {
+  min-width: 0;
+  padding: var(--space-5);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+  scroll-margin-top: var(--space-4);
+}
+
+.card-title {
+  font-size: 1.25rem;
+  line-height: 1.3;
+}
+
+.card-intro {
+  margin-bottom: var(--space-4);
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.subsection-title {
+  margin: var(--space-5) 0 var(--space-2);
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.form-panel .subsection-title {
+  margin-top: 0;
+}
+
+.hint {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+.amount,
+.cell-amount,
+.summary-total-amount {
+  font-family: var(--font-numbers);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+/* --- Botones ------------------------------------------------------------ */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid transparent;
+  border-radius: var(--radius-small);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.button-small {
+  min-height: 2.25rem;
+  padding: var(--space-1) var(--space-3);
+  font-size: 0.875rem;
+}
+
+.button-primary {
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.button-primary:hover {
+  background: var(--color-accent-strong);
+}
+
+.button-secondary {
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+.button-secondary:hover {
+  background: var(--color-neutral-tint);
+}
+
+.button-quiet {
+  background: transparent;
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+
+.button-quiet:hover {
+  color: var(--color-accent-strong);
+}
+
+.button-danger {
+  background: var(--color-negative);
+  color: var(--color-on-accent);
+}
+
+.button-danger:hover {
+  background: var(--color-negative-strong);
+}
+
+/*
+ * Botón deshabilitado: gris, con borde discontinuo y sin transparencia, para
+ * que se distinga a simple vista del habilitado y su texto siga siendo legible.
+ */
+.button:disabled,
+.button:disabled:hover {
+  background: var(--color-neutral-tint);
+  color: var(--color-muted);
+  border: 1px dashed var(--color-line-strong);
+  text-decoration: none;
+  cursor: not-allowed;
+}
+
+.row-actions,
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.form-actions {
+  margin-top: var(--space-4);
+}
+
+/* --- Formularios -------------------------------------------------------- */
+
+.form-panel {
+  padding: var(--space-4);
+  background: var(--color-panel);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.form-panel + .form-panel {
+  margin-top: var(--space-4);
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.field {
+  display: grid;
+  align-content: start;
+  gap: var(--space-1);
+  min-width: 0;
+}
+
+.field-wide {
+  grid-column: 1 / -1;
+}
+
+label,
+legend {
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+input[type="text"],
+input[type="date"],
+select {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-3);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  border: 1px solid var(--color-line-strong);
+  border-radius: var(--radius-small);
+  font: inherit;
+}
+
+.field-with-button {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.field-with-button input {
+  flex: 1 1 8rem;
+  min-width: 0;
+}
+
+.field-invalid input,
+.field-invalid select {
+  border-color: var(--color-negative);
+  border-width: 2px;
+}
+
+.field-error {
+  padding-left: var(--space-2);
+  border-left: 0.2rem solid var(--color-negative);
+  color: var(--color-negative);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.choice-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  margin-top: var(--space-3);
+  border: 0;
+}
+
+.choice-group legend {
+  width: 100%;
+  margin-bottom: var(--space-1);
+}
+
+.choice-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+}
+
+.choice-group .field-error {
+  width: 100%;
+}
+
+/* Formulario de gasto mientras se edita un gasto existente */
+.form-editing {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+.rename-form {
+  width: 100%;
+}
+
+.roommate-row-open .confirm {
+  width: 100%;
+}
+
+.record-editing {
+  border-color: var(--color-accent);
+  border-width: 2px;
+}
+
+.record-note {
+  color: var(--color-accent);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 2.25rem;
+  font-weight: 400;
+}
+
+.choice input {
+  width: 1.25rem;
+  height: 1.25rem;
+  accent-color: var(--color-accent);
+}
+
+/* --- Saldos ------------------------------------------------------------- */
+
+.balance-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.balance-row:first-child {
+  border-top: 1px solid var(--color-line);
+}
+
+.balance-name {
+  font-weight: 600;
+}
+
+/* El estado se lee en el texto; el color y el borde solo lo refuerzan */
+.balance-status {
+  padding: var(--space-1) var(--space-3);
+  border-left: 0.3rem solid transparent;
+  border-radius: var(--radius-small);
+  font-weight: 600;
+}
+
+.balance-positive {
+  background: var(--color-positive-tint);
+  color: var(--color-positive);
+  border-left-color: var(--color-positive);
+}
+
+.balance-negative {
+  background: var(--color-negative-tint);
+  color: var(--color-negative);
+  border-left-color: var(--color-negative);
+}
+
+.balance-settled {
+  background: var(--color-neutral-tint);
+  color: var(--color-ink);
+  border-left-color: var(--color-line-strong);
+}
+
+.suggestion-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  margin-top: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-accent-tint);
+  border-radius: var(--radius-small);
+}
+
+.suggestion-text {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  align-items: baseline;
+}
+
+.suggestion-text .amount {
+  font-weight: 700;
+}
+
+/* --- Resumen ------------------------------------------------------------ */
+
+.summary-total {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-3);
+}
+
+.summary-total-label {
+  font-weight: 600;
+}
+
+.summary-total-amount {
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.summary-table th,
+.summary-table td {
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-line);
+  text-align: left;
+}
+
+.summary-table thead th {
+  border-top: 0;
+  color: var(--color-muted);
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+}
+
+.summary-table tbody th {
+  font-weight: 400;
+}
+
+.summary-table .cell-amount {
+  text-align: right;
+}
+
+/* --- Roomies ------------------------------------------------------------ */
+
+.roommate-list {
+  margin-top: var(--space-4);
+}
+
+.roommate-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-3) 0;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.roommate-row:first-child {
+  border-top: 1px solid var(--color-line);
+}
+
+.roommate-name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* --- Listas de gastos y pagos ------------------------------------------- */
+
+.record-list {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.record {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius);
+}
+
+.record-main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-4);
+}
+
+.record-title {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.record-amount {
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.record-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1) var(--space-3);
+  color: var(--color-muted);
+  font-size: 0.9375rem;
+}
+
+.tag {
+  padding: 0 var(--space-2);
+  background: var(--color-neutral-tint);
+  color: var(--color-ink);
+  border-radius: var(--radius-small);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.record-shares {
+  font-size: 0.9375rem;
+}
+
+.record-shares-label {
+  color: var(--color-muted);
+}
+
+.confirm {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  background: var(--color-negative-tint);
+  border-left: 0.3rem solid var(--color-negative);
+  border-radius: var(--radius-small);
+}
+
+.confirm-text {
+  color: var(--color-negative-strong);
+  font-weight: 600;
+}
+
+.empty-state {
+  padding: var(--space-4);
+  background: var(--color-panel);
+  color: var(--color-muted);
+  border: 1px dashed var(--color-line-strong);
+  border-radius: var(--radius);
+  text-align: center;
+}
+
+/* --- Avisos ------------------------------------------------------------- */
+
+/* Los avisos flotan en la esquina inferior derecha */
+.toast-region {
+  position: fixed;
+  right: var(--space-4);
+  bottom: var(--space-4);
+  z-index: 20;
+  display: grid;
+  gap: var(--space-2);
+  width: min(24rem, calc(100vw - 2rem));
+}
+
+.toast-info {
+  background: var(--color-neutral-tint);
+  color: var(--color-ink);
+  border-color: var(--color-line-strong);
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-line-strong);
+  border-left-width: 0.4rem;
+  border-radius: var(--radius-small);
+  box-shadow: 0 0.25rem 0.75rem rgba(22, 32, 42, 0.18);
+}
+
+.toast-success {
+  background: var(--color-positive-tint);
+  color: var(--color-positive);
+  border-color: var(--color-positive);
+}
+
+.toast-error {
+  background: var(--color-negative-tint);
+  color: var(--color-negative-strong);
+  border-color: var(--color-negative);
+}
+
+.toast-close {
+  flex: none;
+  min-height: 2rem;
+  padding: 0 var(--space-2);
+  background: transparent;
+  color: inherit;
+  border: 1px solid currentColor;
+  border-radius: var(--radius-small);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* --- Pie ---------------------------------------------------------------- */
+
+.site-footer {
+  max-width: 78rem;
+  margin: 0 auto;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+  color: var(--color-muted);
+  font-size: 0.875rem;
+}
+
+/* --- Pantallas estrechas: una sola columna ------------------------------ */
+
+@media (max-width: 56rem) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 30rem) {
+  .site-header-inner,
+  .layout {
+    padding: var(--space-3);
+  }
+
+  /* Aviso fijo compacto: solo el título, con el botón en la misma línea */
+  .connection-banner {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .connection-banner-detail {
+    display: none;
+  }
+
+  .connection-banner .button {
+    flex: none;
+  }
+
+  .demo-note {
+    margin-left: var(--space-3);
+    margin-right: var(--space-3);
+  }
+
+  .card {
+    padding: var(--space-4);
+  }
+
+  .form-panel {
+    padding: var(--space-3);
+  }
+
+  .field-with-button {
+    flex-wrap: wrap;
+  }
+
+  .field-with-button .button {
+    flex: 1 1 100%;
+  }
+}

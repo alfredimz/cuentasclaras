@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CuentasClaras</title>
+  <meta name="description" content="Divide los gastos del departamento entre roomies.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+
+  <header class="site-header">
+    <div class="site-header-inner">
+      <div class="brand">
+        <h1 class="brand-name" data-testid="app-title">CuentasClaras</h1>
+        <p class="brand-tagline">Gastos compartidos del departamento</p>
+      </div>
+      <nav class="section-nav" aria-label="Secciones de la página">
+        <ul>
+          <li><a href="#saldos" data-testid="nav-balances">Saldos</a></li>
+          <li><a href="#resumen" data-testid="nav-summary">Resumen</a></li>
+          <li><a href="#roomies" data-testid="nav-roommates">Roomies</a></li>
+          <li><a href="#gastos" data-testid="nav-expenses">Gastos</a></li>
+          <li><a href="#pagos" data-testid="nav-payments">Pagos</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="connection-banner" id="connection-banner" role="alert" data-testid="connection-banner" hidden>
+    <p class="connection-banner-text">
+      <strong id="connection-banner-title" data-testid="connection-banner-title">Sin conexión con el servidor.</strong>
+      <span class="connection-banner-detail" id="connection-banner-detail" data-testid="connection-banner-detail">Lo que ves puede no estar al día y los cambios no se guardarán. Se vuelve a intentar cada pocos segundos.</span>
+    </p>
+    <button class="button button-secondary button-small" type="button" id="connection-retry-button"
+            data-testid="connection-retry-button">Reintentar ahora</button>
+  </div>
+
+  <noscript>
+    <p class="demo-note" data-testid="noscript-note">
+      Esta página necesita JavaScript para mostrar y guardar los datos. Actívalo en el navegador.
+    </p>
+  </noscript>
+
+  <main id="contenido" class="layout">
+
+    <div class="column column-status">
+
+      <section class="card" id="saldos" aria-labelledby="saldos-titulo" data-testid="balances-section">
+        <h2 class="card-title" id="saldos-titulo">Saldos</h2>
+        <p class="card-intro">Cuánto debe cada roomie o cuánto le deben.</p>
+
+        <p class="placeholder-state" id="balances-placeholder" role="status" data-testid="balances-placeholder">Cargando…</p>
+        <div id="balances-content" hidden>
+          <ul class="balance-list" id="balance-list" data-testid="balance-list"></ul>
+          <p class="empty-state" id="balance-empty" data-testid="balance-empty" hidden>
+            Todavía no hay roomies. Cuando agregues alguno, aquí verás su saldo.
+          </p>
+
+          <h3 class="subsection-title" id="sugeridos-titulo" tabindex="-1">Pagos sugeridos</h3>
+          <p class="hint">Con estos pagos las cuentas quedan saldadas.</p>
+          <ul class="suggestion-list" id="suggested-payment-list" aria-labelledby="sugeridos-titulo"
+              data-testid="suggested-payment-list"></ul>
+          <p class="empty-state" id="balances-settled" data-testid="balances-settled" hidden>
+            Las cuentas están saldadas: nadie debe nada.
+          </p>
+        </div>
+      </section>
+
+      <section class="card" id="resumen" aria-labelledby="resumen-titulo" data-testid="summary-section">
+        <h2 class="card-title" id="resumen-titulo">Resumen</h2>
+        <p class="card-intro">Todo lo gastado hasta hoy. Los pagos entre roomies no cuentan.</p>
+
+        <p class="placeholder-state" id="summary-placeholder" role="status" data-testid="summary-placeholder">Cargando…</p>
+        <div id="summary-content" hidden>
+          <p class="summary-total">
+            <span class="summary-total-label">Total gastado</span>
+            <span class="summary-total-amount" id="summary-total" data-testid="summary-total"></span>
+          </p>
+
+          <table class="summary-table" data-testid="summary-table">
+            <caption class="visually-hidden">Total gastado por categoría</caption>
+            <thead>
+              <tr>
+                <th scope="col">Categoría</th>
+                <th scope="col" class="cell-amount">Total</th>
+              </tr>
+            </thead>
+            <tbody id="summary-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="card" id="roomies" aria-labelledby="roomies-titulo" data-testid="roommates-section">
+        <h2 class="card-title" id="roomies-titulo">Roomies</h2>
+        <p class="card-intro">Las personas que comparten el departamento.</p>
+
+        <form class="form" id="roommate-form" method="dialog" novalidate data-testid="roommate-form">
+          <div class="field">
+            <label for="roommate-name">Nombre del roomie</label>
+            <div class="field-with-button">
+              <input type="text" id="roommate-name" name="name" autocomplete="off"
+                     aria-describedby="roommate-name-error" data-testid="roommate-name-input">
+              <button class="button button-primary" type="submit" id="roommate-add-button"
+                      data-testid="roommate-add-button">Agregar</button>
+            </div>
+            <p class="field-error" id="roommate-name-error" data-testid="roommate-name-error" hidden></p>
+          </div>
+        </form>
+
+        <p class="placeholder-state" id="roommates-placeholder" role="status" data-testid="roommates-placeholder">Cargando…</p>
+        <div id="roommates-content" hidden>
+          <ul class="roommate-list" id="roommate-list" data-testid="roommate-list"></ul>
+          <p class="empty-state" id="roommate-empty" data-testid="roommate-empty" hidden>
+            Todavía no hay roomies. Agrega el primero con su nombre.
+          </p>
+        </div>
+      </section>
+
+    </div>
+
+    <div class="column column-movements">
+
+      <section class="card" id="gastos" aria-labelledby="gastos-titulo" data-testid="expenses-section">
+        <h2 class="card-title" id="gastos-titulo">Gastos</h2>
+        <p class="card-intro">Cada gasto se reparte a partes iguales entre sus participantes.</p>
+
+        <form class="form form-panel" id="expense-form" method="dialog" novalidate
+              aria-labelledby="gasto-form-titulo" data-testid="expense-form">
+          <h3 class="subsection-title" id="gasto-form-titulo" data-testid="expense-form-title">Registrar un gasto</h3>
+          <div class="field-grid">
+            <div class="field field-wide">
+              <label for="expense-description">Concepto</label>
+              <input type="text" id="expense-description" name="description" autocomplete="off"
+                     aria-describedby="expense-description-error" data-testid="expense-description-input">
+              <p class="field-error" id="expense-description-error" data-testid="expense-description-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="expense-amount">Monto en pesos</label>
+              <input type="text" id="expense-amount" name="amount" inputmode="decimal" autocomplete="off"
+                     aria-describedby="expense-amount-hint expense-amount-error"
+                     data-testid="expense-amount-input">
+              <p class="hint" id="expense-amount-hint">Hasta dos decimales, por ejemplo 250.50.</p>
+              <p class="field-error" id="expense-amount-error" data-testid="expense-amount-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="expense-date">Fecha</label>
+              <input type="date" id="expense-date" name="date" aria-describedby="expense-date-error"
+                     data-testid="expense-date-input">
+              <p class="field-error" id="expense-date-error" data-testid="expense-date-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="expense-category">Categoría</label>
+              <select id="expense-category" name="category" aria-describedby="expense-category-error"
+                      data-testid="expense-category-select">
+                <option value="renta">Renta</option>
+                <option value="servicios">Servicios</option>
+                <option value="despensa">Despensa</option>
+                <option value="limpieza">Limpieza</option>
+                <option value="otros">Otros</option>
+              </select>
+              <p class="field-error" id="expense-category-error" data-testid="expense-category-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="expense-paid-by">Quién pagó</label>
+              <select id="expense-paid-by" name="paid_by_id" aria-describedby="expense-paid-by-error"
+                      data-testid="expense-paid-by-select"></select>
+              <p class="field-error" id="expense-paid-by-error" data-testid="expense-paid-by-error" hidden></p>
+            </div>
+          </div>
+          <fieldset class="choice-group" id="expense-participants" aria-describedby="expense-participants-error"
+                    data-testid="expense-participants">
+            <legend>Entre quiénes se reparte</legend>
+            <div class="choice-options" id="expense-participants-options"></div>
+            <p class="field-error" id="expense-participants-error" data-testid="expense-participants-error" hidden></p>
+          </fieldset>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit" id="expense-submit-button"
+                    aria-describedby="expense-no-roommates" data-testid="expense-submit-button">Guardar gasto</button>
+            <button class="button button-secondary" type="button" id="expense-cancel-edit-button"
+                    data-testid="expense-cancel-edit-button" hidden>Cancelar edición</button>
+          </div>
+          <p class="form-requirement" id="expense-no-roommates" data-testid="expense-no-roommates" hidden>
+            Agrega al menos un roomie para poder registrar gastos.
+          </p>
+        </form>
+
+        <form class="form form-panel form-filters" id="expense-filter-form" method="dialog" novalidate
+              aria-labelledby="filtros-titulo" data-testid="expense-filter-form">
+          <h3 class="subsection-title" id="filtros-titulo">Filtrar la lista</h3>
+          <div class="field-grid">
+            <div class="field">
+              <label for="filter-category">Categoría</label>
+              <select id="filter-category" name="category" aria-describedby="filter-category-error"
+                      data-testid="filter-category-select">
+                <option value="" selected>Todas</option>
+                <option value="renta">Renta</option>
+                <option value="servicios">Servicios</option>
+                <option value="despensa">Despensa</option>
+                <option value="limpieza">Limpieza</option>
+                <option value="otros">Otros</option>
+              </select>
+              <p class="field-error" id="filter-category-error" data-testid="filter-category-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="filter-paid-by">Quién pagó</label>
+              <select id="filter-paid-by" name="paid_by_id" aria-describedby="filter-paid-by-error"
+                      data-testid="filter-paid-by-select">
+                <option value="" selected>Cualquiera</option>
+              </select>
+              <p class="field-error" id="filter-paid-by-error" data-testid="filter-paid-by-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="filter-participant">Participante</label>
+              <select id="filter-participant" name="participant_id" aria-describedby="filter-participant-error"
+                      data-testid="filter-participant-select">
+                <option value="" selected>Cualquiera</option>
+              </select>
+              <p class="field-error" id="filter-participant-error" data-testid="filter-participant-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="filter-date-from">Desde</label>
+              <input type="date" id="filter-date-from" name="date_from" aria-describedby="filter-date-from-error"
+                     data-testid="filter-date-from-input">
+              <p class="field-error" id="filter-date-from-error" data-testid="filter-date-from-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="filter-date-to">Hasta</label>
+              <input type="date" id="filter-date-to" name="date_to" aria-describedby="filter-date-to-error"
+                     data-testid="filter-date-to-input">
+              <p class="field-error" id="filter-date-to-error" data-testid="filter-date-to-error" hidden></p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="button button-secondary" type="submit" id="filter-apply-button"
+                    data-testid="filter-apply-button">Aplicar filtros</button>
+            <button class="button button-quiet" type="button" id="filter-clear-button"
+                    data-testid="filter-clear-button">Quitar filtros</button>
+          </div>
+        </form>
+
+        <h3 class="subsection-title" id="lista-gastos-titulo" tabindex="-1">Gastos registrados</h3>
+        <p class="placeholder-state" id="expenses-placeholder" role="status" data-testid="expenses-placeholder">Cargando…</p>
+        <div id="expenses-content" hidden>
+          <ul class="record-list" id="expense-list" aria-labelledby="lista-gastos-titulo" data-testid="expense-list"></ul>
+          <p class="empty-state" id="expense-empty" data-testid="expense-empty" hidden></p>
+        </div>
+      </section>
+
+      <section class="card" id="pagos" aria-labelledby="pagos-titulo" data-testid="payments-section">
+        <h2 class="card-title" id="pagos-titulo">Pagos</h2>
+        <p class="card-intro">Dinero que un roomie le entrega a otro para saldar su deuda.</p>
+
+        <form class="form form-panel" id="payment-form" method="dialog" novalidate
+              aria-labelledby="pago-form-titulo" data-testid="payment-form">
+          <h3 class="subsection-title" id="pago-form-titulo">Registrar un pago</h3>
+          <div class="field-grid">
+            <div class="field">
+              <label for="payment-from">Quién paga</label>
+              <select id="payment-from" name="from_roommate_id" aria-describedby="payment-from-error"
+                      data-testid="payment-from-select"></select>
+              <p class="field-error" id="payment-from-error" data-testid="payment-from-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="payment-to">Quién recibe</label>
+              <select id="payment-to" name="to_roommate_id" aria-describedby="payment-to-error"
+                      data-testid="payment-to-select"></select>
+              <p class="field-error" id="payment-to-error" data-testid="payment-to-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="payment-amount">Monto en pesos</label>
+              <input type="text" id="payment-amount" name="amount" inputmode="decimal" autocomplete="off"
+                     aria-describedby="payment-amount-hint payment-amount-error"
+                     data-testid="payment-amount-input">
+              <p class="hint" id="payment-amount-hint">Hasta dos decimales, por ejemplo 633.33.</p>
+              <p class="field-error" id="payment-amount-error" data-testid="payment-amount-error" hidden></p>
+            </div>
+            <div class="field">
+              <label for="payment-date">Fecha</label>
+              <input type="date" id="payment-date" name="date" aria-describedby="payment-date-error"
+                     data-testid="payment-date-input">
+              <p class="field-error" id="payment-date-error" data-testid="payment-date-error" hidden></p>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="button button-primary" type="submit" id="payment-submit-button"
+                    aria-describedby="payment-no-roommates" data-testid="payment-submit-button">Registrar pago</button>
+          </div>
+          <p class="form-requirement" id="payment-no-roommates" data-testid="payment-no-roommates" hidden>
+            Agrega al menos dos roomies para poder registrar pagos.
+          </p>
+        </form>
+
+        <h3 class="subsection-title" id="lista-pagos-titulo" tabindex="-1">Pagos registrados</h3>
+        <p class="placeholder-state" id="payments-placeholder" role="status" data-testid="payments-placeholder">Cargando…</p>
+        <div id="payments-content" hidden>
+          <ul class="record-list" id="payment-list" aria-labelledby="lista-pagos-titulo" data-testid="payment-list"></ul>
+          <p class="empty-state" id="payment-empty" data-testid="payment-empty" hidden>
+            Todavía no hay pagos registrados.
+          </p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <p>CuentasClaras se ejecuta en este equipo: los datos no salen de él.</p>
+  </footer>
+
+  <div class="toast-region" id="toast-region" role="region" aria-label="Avisos" aria-live="polite"
+       aria-relevant="additions" data-testid="toast-region"></div>
+</body>
+</html>

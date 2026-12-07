@@ -1,0 +1,20 @@
+# Entorno virtual
+.venv/
+
+# Configuración local (puede contener rutas propias de cada equipo)
+.env
+
+# Base de datos SQLite y sus archivos auxiliares
+data/*.db
+data/*.db-journal
+data/*.db-wal
+data/*.db-shm
+*.db
+*.sqlite3
+
+# Cachés de Python
+__pycache__/
+*.py[cod]
+
+# Capturas y registros de la herramienta de navegador usada en la verificación
+.playwright-mcp/
